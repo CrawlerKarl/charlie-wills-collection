@@ -2144,7 +2144,13 @@ function specimenSearchBlob(m){return ((m.name||'')+' '+((m.species||[]).join(' 
    "there is no RM-9999" is the honest answer to that query. */
 var _SPECIMEN_ID_RE=/^(rm|fs)[\s\-_]*0*(\d{1,4})$/;
 function specimenIdQuery(q){var m=String(q==null?'':q).trim().toLowerCase().match(_SPECIMEN_ID_RE);return m?m[1].toUpperCase()+'-'+('0000'+m[2]).slice(-4):'';}
-function specimenMatchesQuery(m,q){q=String(q==null?'':q).trim().toLowerCase();if(!q)return true;var id=specimenIdQuery(q);if(id)return (m.id||'')===id;var b=m._sb||(m._sb=specimenSearchBlob(m));return b.indexOf(q)>=0;}
+function specimenMatchesQuery(m,q){q=String(q==null?'':q).trim().toLowerCase();if(!q)return true;var id=specimenIdQuery(q);if(id)return (m.id||'')===id||specimenHadId(m,id);var b=m._sb||(m._sb=specimenSearchBlob(m));return b.indexOf(q)>=0;}
+/* A specimen catalogued twice keeps ONE record; the retired number rides on it as `former_ids` (a list of plain catalog ids,
+   never reused for another piece). An id query or a deep link naming a retired number means the surviving record: RM-0004 was
+   the first catalogue entry of the rock that is RM-0072 (merged 2026-11-29). specimenResolveId returns the LIVE id for a
+   current or former id, '' when no specimen ever carried it. */
+function specimenHadId(m,id){var f=m&&m.former_ids;return !!f&&typeof f.indexOf==='function'&&f.indexOf(id)>=0;}
+function specimenResolveId(list,id){var i,m;id=String(id==null?'':id);if(!id||!list)return '';for(i=0;i<list.length;i++){m=list[i];if(m&&m.id===id)return id;}for(i=0;i<list.length;i++){m=list[i];if(specimenHadId(m,id))return m.id;}return '';}
 function specimenSpinMatches(m,spin){var has=!!(m&&((m.spin&&m.spin.stem)||(m.spins&&m.spins.length)));if(spin==='yes')return has;if(spin==='no')return !has;return true;}
 /* The UV filter (guard #241). Reads the structured `uv` block only (never the prose): yes = fluoresces === true; no = tested and nothing answered
    (fluoresces === false); untested = no `uv` block at all, or one whose result is null (nothing asserted). Any other selection means no filter. */
@@ -3088,7 +3094,7 @@ function specimenFromHash(){
   var raw=location.hash?location.hash.slice(1):'';
   if(!raw)return '';
   try{raw=decodeURIComponent(raw);}catch(e){return '';}
-  return minData().some(function(m){return m.id===raw;})?raw:'';
+  return specimenResolveId(minData(),raw);
 }
 function setSpecimenUrl(id,replace){
   try{history[replace?'replaceState':'pushState']({cwSpecimen:id},'',baseViewerUrl()+'#'+encodeURIComponent(id));}catch(e){}
