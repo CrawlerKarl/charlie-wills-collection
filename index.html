@@ -486,6 +486,28 @@ button.min-glance-tile{cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* the rotation and 3D views own the whole stage for dragging: no side arrows there (the rail's Photos segment leads back) */
 .min-stage.min-has-rail.min-spin-on .min-nav,.min-stage.min-has-rail.min-3d-on .min-nav{display:none}
 .modal.fs-on .min-scale-bar{bottom:calc(56px + env(safe-area-inset-bottom,0))}
+/* browse shortcuts — guard #297: one line under the search bar. A phone swipes it sideways (the fade says there is more); from 601px it wraps. */
+.browse-row{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.browse-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--bdr);background:var(--card);color:var(--t2);font:inherit;font-size:0.86rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color .14s,border-color .14s,color .14s}
+.browse-n{font-size:0.76rem;font-weight:500;color:var(--t3);font-variant-numeric:tabular-nums}
+.browse-chip[aria-pressed="true"]{border-color:var(--gold);background:rgba(245,158,11,0.14);color:var(--t1)}
+.browse-surprise{color:#2dd4bf;border-color:rgba(20,184,166,0.45)}
+[data-theme="light"] .browse-surprise{color:#0f766e}
+@media(hover:hover){.browse-chip:hover{border-color:var(--gold);color:var(--t1)}}
+.browse-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.browse-chip:active{transform:scale(.96);transition:transform .08s ease-out}
+.browse-suggest{margin-top:12px}
+.browse-back{animation:browseBack 1.6s ease-out}
+@keyframes browseBack{0%,45%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 3px transparent}}
+.gtile-size{font-size:0.92rem;line-height:1.4;color:var(--t3)}
+.mgrid.compact .gtile-size{font-size:0.8rem}
+@media(max-width:600px){
+  .browse-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:2px 28px 2px 14px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .browse-row::-webkit-scrollbar{display:none}
+  .browse-chip{flex:0 0 auto;min-height:44px;padding:0 14px}
+}
+@media(pointer:coarse){.browse-chip{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.browse-chip:active{transform:none;transition:none}.browse-back{animation:none;outline:2px solid var(--gold);outline-offset:2px}}
 /* ---- end shared mineral viewer CSS ----------------------------------------------------- */
 /* ---- shared thumb strip CSS — guard #219 · DO NOT EDIT ONE COPY ------------
    Byte-identical in the dashboard <style>, Scripts/private_rocks/friends_viewer.css and the
@@ -623,6 +645,9 @@ body.min-lb-lock{overflow:hidden}
 .cw-feat{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:20px 20px 22px;margin-bottom:16px;cursor:pointer;transition:border-color .15s,transform .15s;text-align:center}
 @media(hover:hover){.cw-feat:hover{border-color:var(--gold);transform:translateY(-2px)}}
 .cw-feat:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.cw-feat-copy{min-width:0}
+.cw-feat-badges .cw-feat-tag{margin-bottom:0}
+@media(min-width:761px){.cw-feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px;align-items:center;text-align:left}.cw-feat .cw-feat-media{margin-bottom:0}.cw-feat .cw-feat-badges{justify-content:flex-start}}   /* photo beside the words (guard #297): the panel is half as tall, so the gallery starts on the first screen or the next */
 .cw-feat-tag{display:inline-block;font-size:0.72rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;background:rgba(20,184,166,0.9);color:#04201c;padding:4px 11px;border-radius:7px;margin-bottom:12px}
 .cw-feat-media{display:flex;justify-content:center;margin-bottom:14px}
 .cw-feat-frame{width:min(100%,616px);aspect-ratio:4/3;border-radius:12px;border:1px solid var(--bdr);background:#000;overflow:hidden}   /* the photo's room is reserved before it lands: no jump under the panel (CLS) */
@@ -1925,7 +1950,7 @@ function relatedHTML(m){
   var items=relatedFor(m);if(!items.length)return '';
   return '<section class="related"><h3>Related specimens</h3><div class="related-grid">'+items.map(function(x){
     var h=hero(x),src=h?img(h,400):PLACEHOLDER;
-    return '<button class="related-card" type="button" onclick="showMineral(\''+esc(x.id)+'\')"><img src="'+esc(src)+'" loading="lazy" alt="" onerror="this.onerror=null;this.src=\''+PLACEHOLDER+'\'"><span class="related-card-copy"><strong>'+esc(shortCardTitle(displayName(title(x),x.id)))+'</strong><span>'+esc(shortLoc(x.locality))+'</span></span></button>';
+    return '<button class="related-card" type="button" onclick="showMineral(\''+esc(x.id)+'\')"><img src="'+esc(src)+'" loading="lazy" alt="" onerror="this.onerror=null;this.src=\''+PLACEHOLDER+'\'"><span class="related-card-copy"><strong>'+esc(shortCardTitle(displayName(title(x),x.id)))+'</strong>'+(cardLoc(x.locality)?'<span>'+esc(cardLoc(x.locality))+'</span>':'')+'</span></button>';
   }).join('')+'</div></section>';
 }
 var PLACEHOLDER="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%2790%27%3E%3Crect width=%27120%27 height=%2790%27 fill=%27%23171e2c%27/%3E%3Cpath d=%27M35 30h50l14 22-38 40-40-40z%27 fill=%27none%27 stroke=%27%232dd4bf%27 stroke-width=%272%27 opacity=%27.5%27/%3E%3C/svg%3E";   // quotes percent-encoded: this URI is inlined inside onerror="…this.src='…'" (a raw quote there threw 'Unexpected identifier' on every 404 image, 2026-09-05)
@@ -1951,6 +1976,9 @@ function shortLoc(loc){
   var tail=loc.country&&loc.country!==lead?loc.country:'';
   return [lead,tail].filter(Boolean).join(' · ')||'Locality not recorded';
 }
+/* On a TILE a missing place is simply left out (guard #297): nine in ten pieces have none recorded, so the sentence was the most repeated line on the
+   page and said nothing about any one of them. The specimen's own page still says so. */
+function cardLoc(loc){return (loc&&(loc.mine||loc.district||loc.state||loc.country))?shortLoc(loc):'';}
 function shortCardTitle(full){
   full=String(full||'');
   var match=full.match(/^(.+?)\s*\(([^)]*)\)(\s*[—–-]\s*.+)?$/);
@@ -2144,7 +2172,30 @@ function specimenSearchBlob(m){return ((m.name||'')+' '+((m.species||[]).join(' 
    "there is no RM-9999" is the honest answer to that query. */
 var _SPECIMEN_ID_RE=/^(rm|fs)[\s\-_]*0*(\d{1,4})$/;
 function specimenIdQuery(q){var m=String(q==null?'':q).trim().toLowerCase().match(_SPECIMEN_ID_RE);return m?m[1].toUpperCase()+'-'+('0000'+m[2]).slice(-4):'';}
-function specimenMatchesQuery(m,q){q=String(q==null?'':q).trim().toLowerCase();if(!q)return true;var id=specimenIdQuery(q);if(id)return (m.id||'')===id||specimenHadId(m,id);var b=m._sb||(m._sb=specimenSearchBlob(m));return b.indexOf(q)>=0;}
+function specimenMatchesQuery(m,q){q=String(q==null?'':q).trim().toLowerCase();if(!q)return true;var id=specimenIdQuery(q);if(id)return (m.id||'')===id||specimenHadId(m,id);var b=m._sb||(m._sb=specimenSearchBlob(m));return b.indexOf(q)>=0||specimenHasWords(b,q);}
+/* Two or more words match a specimen that carries ALL of them, in any order and anywhere (guard #297). The box used to look for the typed text as
+   one unbroken phrase, so "copper michigan" found nothing in a collection of Michigan copper. The exact phrase still counts. */
+function specimenWords(q){return String(q==null?'':q).toLowerCase().split(/[\s,;\/]+/).filter(Boolean);}
+function specimenHasWords(b,q){var w=specimenWords(q),i;if(w.length<2)return false;for(i=0;i<w.length;i++)if(b.indexOf(w[i])<0)return false;return true;}
+/* "Did you mean" for a search that found nothing: each unknown word becomes the nearest word the collection uses in a name, a mineral or a place
+   (one slip in a short word, two from seven letters; swapped neighbours count as one). '' when nothing is near, or the corrected search is empty too. */
+function specimenSlips(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  var p2=null,p=[],c,i,j;for(j=0;j<=b.length;j++)p[j]=j;
+  for(i=1;i<=a.length;i++){c=[i];for(j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1);}p2=p;p=c;}
+  return p[b.length];
+}
+function specimenSuggest(list,q){
+  var w=specimenWords(q),V={},changed=false,out=[],i,k;if(!w.length||specimenIdQuery(q))return '';
+  (list||[]).forEach(function(m){((m.name||'')+' '+(m.species||[]).join(' ')+' '+(m.locality?specimenLocText(m.locality):'')).toLowerCase().split(/[^a-z\u00c0-\u024f]+/).forEach(function(x){if(x.length>3)V[x]=(V[x]||0)+1;});});
+  for(i=0;i<w.length;i++){
+    if((list||[]).some(function(m){return (m._sb||(m._sb=specimenSearchBlob(m))).indexOf(w[i])>=0;})){out.push(w[i]);continue;}
+    var max=w[i].length>=7?2:1,best='',bd=max+1;if(w[i].length<4)return '';
+    for(k in V){var d=specimenSlips(w[i],k,max);if(d<bd||(d===bd&&d<=max&&V[k]>V[best])){bd=d;best=k;}}
+    if(!best)return '';out.push(best);changed=true;
+  }
+  var s=out.join(' ');return changed&&(list||[]).some(function(m){return specimenMatchesQuery(m,s);})?s:'';
+}
 /* A specimen catalogued twice keeps ONE record; the retired number rides on it as `former_ids` (a list of plain catalog ids,
    never reused for another piece). An id query or a deep link naming a retired number means the surviving record: RM-0004 was
    the first catalogue entry of the rock that is RM-0072 (merged 2026-11-29). specimenResolveId returns the LIVE id for a
@@ -2172,7 +2223,8 @@ function specimenSortTitle(m){return m.name||(m.species&&m.species[0])||m.id;}
 function specimenQueryTier(m,q){
   if(m._qtq===q)return m._qt;
   var t=2,n=((m.name||'')+' '+((m.species||[]).join(' '))+' '+(m.id||'')).toLowerCase();
-  if(n.indexOf(q)>=0)t=0;else if(specimenLocText(m.locality).toLowerCase().indexOf(q)>=0)t=1;
+  var l=specimenLocText(m.locality).toLowerCase();
+  if(n.indexOf(q)>=0||specimenHasWords(n,q))t=0;else if(l.indexOf(q)>=0||specimenHasWords(n+' '+l,q))t=1;
   m._qtq=q;m._qt=t;return t;
 }
 function specimenCompare(sort,a,b,q){
@@ -2223,6 +2275,84 @@ function _specimenGradeRank(m,kind){
   return i<0?order.length:i;   /* ungraded sorts last, never as the lowest grade */
 }
 /* ---- end shared mineral search + filters ---------------------------------------- */
+/* ---- shared browse shortcuts — guard #297 · DO NOT EDIT ONE COPY ----------
+   The two rock sites' quick ways in (owner, 2026-12-22: "where people have to look hard to find what they are needing"):
+   a row of one-tap shortcuts under the search bar, a "Surprise me" button, and the way back to your place in the gallery.
+   Byte-identical in the private full-collection viewer and the public Charlie Wills viewer; edit rock_shared/blocks and build.
+   It never keeps filter state of its own: a shortcut sets the same S fields the dropdowns set, so the dropdowns, the count, Clear and a
+   shared link all agree with it. Host contract: S, filtered(), hero(), esc(), clearFilters(), renderContent(), refreshFilterBar(),
+   showMineral(), onSearch() and #pf-search / #min-content.
+     * browseShortcuts(list) - what is offered, worked out from the DATA: the six commonest minerals, UV, the two commonest states and
+       fossils, each only with three or more pieces. A new specimen changes the row; nobody edits a list.
+     * browsePick(key)       - shows exactly that group (it replaces the other filters, never adds to them); the lit one clears it.
+     * surpriseMe()          - opens a piece from the CURRENT list, never repeating one until all of them have come up.
+     * browseReturn(id)      - closing a specimen you reached with Next lands on ITS tile, with a brief ring, not on the first one you opened. */
+var BROWSE_MIN=3,BROWSE_SPECIES=6,BROWSE_STATES=2;
+function browseShortcuts(list){
+  var sp={},st={},uv=0,fo=0,out=[];
+  (list||[]).forEach(function(m){
+    (m.species||[]).forEach(function(x){sp[x]=(sp[x]||0)+1;});
+    var s=m.locality&&m.locality.state;if(s)st[s]=(st[s]||0)+1;
+    if(specimenMatchesUv(m,'yes'))uv++;
+    if(m.subtype==='fossil')fo++;
+  });
+  function top(o,n){return Object.keys(o).filter(function(k){return o[k]>=BROWSE_MIN;}).sort(function(a,b){return o[b]-o[a]||(a<b?-1:1);}).slice(0,n);}
+  top(sp,BROWSE_SPECIES).forEach(function(k){out.push({key:'species:'+k,label:k,n:sp[k]});});
+  if(uv>=BROWSE_MIN)out.push({key:'uv:yes',label:'Glows under UV',n:uv});
+  top(st,BROWSE_STATES).forEach(function(k){out.push({key:'state:'+k,label:'From '+k,n:st[k]});});
+  if(fo>=BROWSE_MIN)out.push({key:'subtype:fossil',label:'Fossils',n:fo});
+  return out;
+}
+/* The key of the one filter that is on, '' when there is none, more than one, or a search. */
+function browseActive(){
+  if((S.q||'').trim()||S.spin||S.m3d)return '';
+  var on=[];
+  Object.keys(S.f).forEach(function(k){(S.f[k]||[]).forEach(function(v){on.push(k+':'+v);});});
+  if(S.uv)on.push('uv:'+S.uv);
+  return on.length===1?on[0]:'';
+}
+function browseRowHTML(list){
+  var act=browseActive();
+  return '<div class="browse-row" role="group" aria-label="Quick ways to browse">'
+    +'<button type="button" class="browse-chip browse-surprise" onclick="surpriseMe()" title="Open a piece you have not seen yet">'
+    +'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Surprise me</button>'
+    +browseShortcuts(list).map(function(c){
+      return '<button type="button" class="browse-chip" data-browse="'+esc(c.key)+'" aria-pressed="'+(c.key===act?'true':'false')+'" onclick="browsePick(this.getAttribute(\'data-browse\'))">'+esc(c.label)+' <span class="browse-n">'+c.n+'</span></button>';
+    }).join('')+'</div>';
+}
+function browseSync(){
+  var act=browseActive(),L=document.querySelectorAll('.browse-chip[data-browse]');
+  for(var i=0;i<L.length;i++)L[i].setAttribute('aria-pressed',L[i].getAttribute('data-browse')===act?'true':'false');
+}
+function browsePick(key){
+  var off=browseActive()===key,at=key.indexOf(':'),kind=key.slice(0,at),v=key.slice(at+1);
+  clearFilters();
+  if(off)return;
+  if(kind==='uv')S.uv=v;else S.f[kind]=[v];
+  renderContent();refreshFilterBar();
+}
+/* The empty result's "Did you mean" button: runs the corrected search through the search box itself. */
+function browseSearchFor(btn){var q=btn.getAttribute('data-q')||'',i=document.getElementById('pf-search');if(i)i.value=q;onSearch(q);if(i)i.focus({preventScroll:true});}
+function browseSuggestHTML(list,q){var s=specimenSuggest(list,q);return s?'<div><button type="button" class="pf-clear browse-suggest" data-q="'+esc(s)+'" onclick="browseSearchFor(this)">Did you mean <strong>'+esc(s)+'</strong>?</button></div>':'';}
+var _browseSeen={};
+function surpriseMe(){
+  var pool=filtered().filter(function(m){return !!hero(m);});
+  if(!pool.length)return;
+  var fresh=pool.filter(function(m){return !_browseSeen[m.id];});
+  if(!fresh.length){pool.forEach(function(m){delete _browseSeen[m.id];});fresh=pool;}
+  var m=fresh[Math.floor(Math.random()*fresh.length)];
+  _browseSeen[m.id]=1;showMineral(m.id);
+}
+function browseReturn(id){
+  var box=document.getElementById('min-content'),el=(box&&/^[A-Z]{2}-\d{4}$/.test(id||''))?box.querySelector('[data-id="'+id+'"]'):null;
+  if(!el)return false;
+  var bar=document.querySelector('.pf-shell'),top=bar?Math.max(0,bar.getBoundingClientRect().bottom):0,r=el.getBoundingClientRect();
+  if(r.top<top||r.bottom>window.innerHeight)el.scrollIntoView({block:'center'});
+  if(el.focus)el.focus({preventScroll:true});
+  el.classList.add('browse-back');setTimeout(function(){el.classList.remove('browse-back');},1600);
+  return true;
+}
+/* ---- end shared browse shortcuts ------------------------------------------- */
 function subLabel(t){return ({mineral:'Mineral',rock:'Rock',fossil:'Fossil',cut_stone:'Cut stone',meteorite:'Meteorite'})[t]||t||'';}
 function provOf(m){return m.provenance||'(untagged)';}
 function stateOf(m){return (m.locality&&m.locality.state)||'(unknown)';}
@@ -2435,11 +2565,11 @@ function syncViewBtns(){var g=document.getElementById('cv-grid'),t=document.getE
    view, exactly as isDefaultView() defines it. */
 function syncFeatured(){
   var cur=document.querySelector('section.cw-feat'),want=isDefaultView();
-  if(want&&!cur){var bar=document.querySelector('.pf-shell');if(bar)bar.insertAdjacentHTML('beforebegin',featuredHTML());}
+  if(want&&!cur){var bar=document.getElementById('min-content');if(bar)bar.insertAdjacentHTML('beforebegin',featuredHTML());}
   else if(!want&&cur){cur.parentNode.removeChild(cur);}
-  /* PUB-5: the Start-here row follows the same rule and always sits between the panel and the filter bar */
+  /* PUB-5: the Start-here row follows the same rule and always sits between the panel and the gallery */
   var st=document.querySelector('section.cw-start');
-  if(want&&!st){var bar2=document.querySelector('.pf-shell');if(bar2)bar2.insertAdjacentHTML('beforebegin',startHereHTML());}
+  if(want&&!st){var bar2=document.getElementById('min-content');if(bar2)bar2.insertAdjacentHTML('beforebegin',startHereHTML());}
   else if(!want&&st){st.parentNode.removeChild(st);}
 }
 /* Phone list view (polish pass 5): the Table view is photo cards on a phone. The markup is chosen by the viewport, so a change across
@@ -2462,29 +2592,29 @@ function groupHeadHTML(M,i,kind){
 }
 function phoneRowHTML(m,i,list){
   var h=hero(m),src=h?img(h,400):PLACEHOLDER,sp=(m.species||[]).slice(0,2).join(', ');
-  var where=[sp,shortLoc(m.locality)].filter(Boolean).join(' · '),size=m.measure?unitsDimsHTML(m.measure):esc(phoneSize(m.size));
-  return (list?groupHeadHTML(list,i,'h3'):'')+'<button class="pl-row" type="button" onclick="showMineral(\''+m.id+'\')" aria-label="'+esc(title(m)+', '+locStr(m.locality))+'">'
+  var where=[sp,cardLoc(m.locality)].filter(Boolean).join(' · '),size=m.measure?unitsDimsHTML(m.measure):esc(phoneSize(m.size));
+  return (list?groupHeadHTML(list,i,'h3'):'')+'<button class="pl-row" type="button" data-id="'+esc(m.id)+'" onclick="showMineral(\''+m.id+'\')" aria-label="'+esc(title(m)+', '+locStr(m.locality))+'">'
     +'<img class="pl-img" src="'+esc(src)+'" loading="'+(i<5?'eager':'lazy')+'" decoding="async" alt="" onerror="this.onerror=null;this.src=\''+PLACEHOLDER+'\'">'
-    +'<span class="pl-copy"><strong title="'+esc(title(m))+'">'+esc(shortCardTitle(displayName(title(m),m.id)))+'</strong><span>'+esc(where)+'</span>'+(size?'<small>'+size+'</small>':'')+'</span>'
+    +'<span class="pl-copy"><strong title="'+esc(title(m))+'">'+esc(shortCardTitle(displayName(title(m),m.id)))+'</strong>'+(where?'<span>'+esc(where)+'</span>':'')+(size?'<small>'+size+'</small>':'')+'</span>'
     +'<span class="pl-arrow" aria-hidden="true">›</span></button>';
 }
 function renderContent(){
   var el=document.getElementById('min-content');if(!el)return;
-  syncFeatured();
+  syncFeatured();browseSync();
   var M=filtered(),total=minData().length,cnt=document.getElementById('min-count');
   if(cnt)cnt.textContent=(M.length===total?total+' specimens':M.length+' of '+total);
   /* The featured panel above already shows the newest specimen — drop it from the grid so
      the same rock is never on screen twice. Only ever applies on the default view, where
      filtered() is sorted newest-first and M[0] IS the featured one. */
   if(isDefaultView()&&M.length){var _f=newestM();if(_f&&M[0]&&M[0].id===_f.id)M=M.slice(1);}
-  if(!M.length){el.innerHTML='<div class="empty">🔍 No specimens match your search or filters.<div><button type="button" class="pf-clear" onclick="clearFilters()">Clear search and filters</button></div></div>';return;}
+  if(!M.length){el.innerHTML='<div class="empty">🔍 No specimens match your search or filters.'+browseSuggestHTML(minData(),S.q)+'<div><button type="button" class="pf-clear" onclick="clearFilters()">Clear search and filters</button></div></div>';return;}
   if(S.view==='table'&&isPhoneList()){
     el.innerHTML='<div class="pl-list">'+M.map(phoneRowHTML).join('')+'</div>';
   }else if(S.view==='table'){
-    var rows=M.map(function(m,i){return groupHeadHTML(M,i,'row')+'<tr class="cl" tabindex="0" role="button" aria-label="'+esc(title(m)+', '+locStr(m.locality))+'" onclick="showMineral(\''+m.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showMineral(\''+m.id+'\');}"><td><strong title="'+esc(title(m))+'">'+esc(displayName(title(m),m.id))+'</strong><div style="color:var(--t3);font-size:0.72rem">'+esc(m.id)+(m.provenance==='Charlie Wills'?' · CW':'')+'</div></td><td>'+esc(subLabel(m.subtype))+'</td><td>'+esc(locStr(m.locality))+'</td><td'+(m.size?' title="'+esc(m.size)+'"':'')+'>'+(m.measure?unitsDimsHTML(m.measure):esc(phoneSize(m.size)||'—'))+'</td></tr>';}).join('');
+    var rows=M.map(function(m,i){return groupHeadHTML(M,i,'row')+'<tr class="cl" data-id="'+esc(m.id)+'" tabindex="0" role="button" aria-label="'+esc(title(m)+', '+locStr(m.locality))+'" onclick="showMineral(\''+m.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showMineral(\''+m.id+'\');}"><td><strong title="'+esc(title(m))+'">'+esc(displayName(title(m),m.id))+'</strong><div style="color:var(--t3);font-size:0.72rem">'+esc(m.id)+'</div></td><td>'+esc(subLabel(m.subtype))+'</td><td>'+esc(locStr(m.locality))+'</td><td'+(m.size?' title="'+esc(m.size)+'"':'')+'>'+(m.measure?unitsDimsHTML(m.measure):esc(phoneSize(m.size)||'—'))+'</td></tr>';}).join('');
     el.innerHTML='<div style="overflow-x:auto"><table class="min-table"><thead><tr><th>Specimen</th><th>Type</th><th>Locality</th><th>Size</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   }else{
-    var tiles=M.map(function(m){var h=hero(m);var src=h?img(h,400):PLACEHOLDER;return '<div class="gtile" role="button" tabindex="0" aria-label="'+esc(title(m)+', '+locStr(m.locality))+'" onclick="showMineral(\''+m.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showMineral(\''+m.id+'\');}"><div class="gtile-imgwrap"><img class="gtile-img" src="'+esc(src)+'" loading="lazy" decoding="async" alt="'+esc(title(m))+'" onerror="this.onerror=null;this.src=\''+PLACEHOLDER+'\'"><div class="gtile-badges"><span class="min-sub-badge">'+esc(subLabel(m.subtype))+'</span>'+(m.provenance==='Charlie Wills'?'<span class="min-cw-badge" title="Charlie Wills collection">CW</span>':'')+(m.spin?'<span class="min-spin-badge" title="Has a 360° spin">360°</span>':'')+'</div></div><div class="gtile-body"><div class="gtile-name" title="'+esc(title(m))+'">'+esc(shortCardTitle(displayName(title(m),m.id)))+'</div><div class="gtile-sub" title="'+esc(locStr(m.locality))+'">'+esc(shortLoc(m.locality))+'</div>'+(shortFlavor(m.flavor)?'<div class="min-tile-flavor">'+esc(shortFlavor(m.flavor))+'</div>':'')+'</div></div>';}).join('');
+    var tiles=M.map(function(m){var h=hero(m);var src=h?img(h,400):PLACEHOLDER;return '<div class="gtile" data-id="'+esc(m.id)+'" role="button" tabindex="0" aria-label="'+esc(title(m)+', '+locStr(m.locality))+'" onclick="showMineral(\''+m.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showMineral(\''+m.id+'\');}"><div class="gtile-imgwrap"><img class="gtile-img" src="'+esc(src)+'" loading="lazy" decoding="async" alt="'+esc(title(m))+'" onerror="this.onerror=null;this.src=\''+PLACEHOLDER+'\'"><div class="gtile-badges">'+(m.subtype&&m.subtype!=='mineral'?'<span class="min-sub-badge">'+esc(subLabel(m.subtype))+'</span>':'')+(m.spin?'<span class="min-spin-badge" title="Has a 360° spin">360°</span>':'')+'</div></div><div class="gtile-body"><div class="gtile-name" title="'+esc(title(m))+'">'+esc(shortCardTitle(displayName(title(m),m.id)))+'</div>'+(cardLoc(m.locality)?'<div class="gtile-sub" title="'+esc(locStr(m.locality))+'">'+esc(cardLoc(m.locality))+'</div>':'')+(m.measure?'<div class="gtile-size">'+unitsDimsHTML(m.measure)+'</div>':'')+(shortFlavor(m.flavor)?'<div class="min-tile-flavor">'+esc(shortFlavor(m.flavor))+'</div>':'')+'</div></div>';}).join('');
     el.innerHTML='<div class="mgrid'+(S.lvl>=2?' compact':'')+'">'+tiles+'</div>';applyGridSize();fadeTileImgs(el);
   }
   unitsApply(el);
@@ -2531,21 +2661,19 @@ function featuredHTML(){
   if(!isDefaultView())return '';
   var m=newestM(); if(!m)return '';
   var h=hero(m); if(!h)return '';
-  var badges='<span class="min-sub-badge">'+esc(subLabel(m.subtype))+'</span>'
-    +(m.provenance==='Charlie Wills'?'<span class="min-cw-badge" title="Charlie Wills collection">CW</span>':'')
+  var badges=(m.subtype&&m.subtype!=='mineral'?'<span class="min-sub-badge">'+esc(subLabel(m.subtype))+'</span>':'')
     +(m.spin?'<span class="min-spin-badge" title="Has a 360\u00b0 spin">360\u00b0</span>':'');
   var featSub=displaySub(title(m),m.id);   /* TITLE-1: what the display name dropped rides under it */
   return '<section class="cw-feat" tabindex="0" role="button" aria-label="Latest addition: '+esc(title(m))+'"'
     +' onclick="showMineral(\''+m.id+'\')"'
     +' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showMineral(\''+m.id+'\');}">'
-    +'<span class="cw-feat-tag">Latest addition</span>'
     +'<div class="cw-feat-media"><div class="cw-feat-frame"><img src="'+esc(img(h,1280))+'" alt="'+esc(title(m))+'" loading="eager" decoding="async" onerror="this.onerror=null;this.src=\''+PLACEHOLDER+'\'"></div></div>'
-    +'<div class="cw-feat-badges">'+badges+'</div>'
+    +'<div class="cw-feat-copy"><div class="cw-feat-badges"><span class="cw-feat-tag">Latest addition</span>'+badges+'</div>'
     +'<div class="cw-feat-name">'+esc(displayName(title(m),m.id))+'</div>'
     +(featSub?'<div class="cw-feat-sub">'+esc(featSub.charAt(0).toUpperCase()+featSub.slice(1))+'</div>':'')
     +'<div class="cw-feat-loc">'+locLineHTML(m)+'</div>'
     +(shortFlavor(m.flavor)?'<p class="cw-feat-flavor">'+esc(shortFlavor(m.flavor))+'</p>':'')
-    +'<span class="cw-feat-cta">View specimen \u2192</span>'
+    +'<span class="cw-feat-cta">View specimen \u2192</span></div>'
     +'</section>';
 }
 /* ---- "Start here" (PUB-5; the owner picked these five on 2026-10-11) -------------------
@@ -2598,7 +2726,7 @@ function render(){
   var M=minData();
   if(!M.length){root.innerHTML='<div class="empty">Loading specimens…</div>';if((window._retry=(window._retry||0)+1)<15)setTimeout(render,250);return;}
   preloadHeroes();/* PUB-4: first thing, before the grid is built */
-  root.innerHTML=storyHTML()+featuredHTML()+startHereHTML()+filterBarHTML()+'<div id="min-content"></div>';   /* guard #234: the count + Gallery / Table row is inside the sticky bar now */
+  root.innerHTML=storyHTML()+filterBarHTML()+browseRowHTML(M)+featuredHTML()+startHereHTML()+'<div id="min-content"></div>';   /* guard #234: the count + Gallery / Table row is inside the sticky bar now */
   /* guard #234 (F2): the bar is sticky, so anything scrolled into view (a focused tile after the dialog closes, a heading) must stop BELOW it: the root's
      scroll-padding-top follows the bar's live height (it grows when its filters wrap or the phone panel opens). Set from here, not from the stylesheet:
      the shared #223 block owns the `html` selector. */
@@ -2626,6 +2754,7 @@ function phoneSize(raw){
   if(s.length>64){var sp=s.lastIndexOf(' ',64);s=s.slice(0,sp>20?sp:64)+'\u2026';}
   return s.replace(/[\s.,;:\u2014\u2013]+$/,'');
 }
+function factAddsMore(raw,max){var s=String(raw==null?'':raw).replace(/\s+/g,' ').trim();return !!s&&glanceLead(s,max)!==s;}
 function modalBody(m){
   var P=photosOf(m);var pi=Math.min(Math.max(window._photoIdx||0,0),Math.max(P.length-1,0));var cur=P[pi];
   var heroZoom=cur?img(cur,(cur.hero?2560:1280)):'';
@@ -2640,9 +2769,9 @@ function modalBody(m){
   var rocknav=n>1?'<div class="min-rocknav"><button class="min-rock-btn" onclick="navRock(-1)" aria-label="Previous">‹ Prev</button><span class="min-rock-pos">'+((window._navIdx||0)+1)+' / '+n+'</span><button class="min-rock-btn" onclick="navRock(1)" aria-label="Next">Next ›</button></div>':'';
   var sizeFig=unitsDimsHTML(m.measure);   /* guard #232: the structured size (the units toggle rewrites it in place); phoneSize() of the prose is the fallback */
   var species=(m.species||[]).map(function(sp){return '<a class="min-mindat" href="'+esc(mindat(sp))+'" target="_blank" rel="noopener">'+esc(sp)+'</a>';}).join(', ');
-  var sizeChip=measureChip('Size',m.size,sizeFig),colorChip=factChip('Color',m.color,'','min-sec-color');
+  /* guard #297: a fact chip is drawn only when it says MORE than its glance tile directly above. The place is always whole in its tile. */
+  var sizeChip=factAddsMore(m.size,40)?measureChip('Size',m.size,sizeFig):'',colorChip=factAddsMore(m.color)?factChip('Color',m.color,'','min-sec-color'):'';
   var quick=quickField('Species',species)
-    +factChip('Locality',locStr(m.locality),'wide wide-mobile')
     +sizeChip
     +colorChip
     +factChip('Catalog #',m.catalog_no||m.id)
@@ -2694,7 +2823,7 @@ function modalBody(m){
     +'<div class="modal-info">'
     +'<div class="modal-title-row"><h2'+(dispName.length>60?' class="min-title-long"':'')+'>'+esc(dispName)+'</h2><button class="min-share-btn" type="button" onclick="shareSpecimen(this)">Share</button></div>'
     +(title(m)!==dispName?'<div class="min-full-name">'+esc(title(m))+'</div>':'')
-    +'<div class="badges"><span class="min-sub-badge" style="background:rgba(20,184,166,0.15);color:#2dd4bf">'+esc(subLabel(m.subtype))+'</span>'+(m.provenance==='Charlie Wills'?'<span class="min-source-badge">Charlie Wills collection</span>':'')+confidenceBadge(m)+'</div>'
+    +'<div class="badges"><span class="min-sub-badge" style="background:rgba(20,184,166,0.15);color:#2dd4bf">'+esc(subLabel(m.subtype))+'</span>'+confidenceBadge(m)+'</div>'
     +glance
     +'<div class="min-quick">'+quick+'</div>'
     +labelBlock
@@ -3058,7 +3187,7 @@ var _baseTitle=document.title;
 function syncDocTitle(){var m=(document.getElementById('cw-modal')&&!window._closeT)?curM():null;document.title=m?displayName(title(m),m.id)+' \u2014 '+_baseTitle:_baseTitle;}
 function modalMotionOff(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){return false;}}
 function cancelModalExit(){if(window._closeT){clearTimeout(window._closeT);window._closeT=0;}}
-function closeModalNow(){clearTimeout(window._closeT);window._closeT=0;var w=document.getElementById('modal-wrap');if(!w)return;w.classList.add('hidden');w.innerHTML='';syncDocTitle();var prior=window._lastMineralFocus;if(prior&&prior!==document.body&&prior.isConnected&&prior.focus)prior.focus({preventScroll:true});}
+function closeModalNow(){clearTimeout(window._closeT);window._closeT=0;var w=document.getElementById('modal-wrap');if(!w)return;var last=(window._navIds||[])[window._navIdx||0];w.classList.add('hidden');w.innerHTML='';syncDocTitle();if(last&&last!==window._openedId&&typeof browseReturn==='function'&&browseReturn(last))return;var prior=window._lastMineralFocus;if(prior&&prior!==document.body&&prior.isConnected&&prior.focus)prior.focus({preventScroll:true});}
 /* A11Y-2 (polish pass 4): Tab and Shift+Tab CYCLE inside the open dialog - the last control wraps to the first, Shift+Tab on the first
    to the last, and focus that sits on the dialog itself or outside it comes back in. The page behind is never reached. Only the two edges
    are handled here (the browser's own order is DOM order, which is what this list is), so every interior Tab stays native. */
@@ -3121,7 +3250,7 @@ function syncSpecimenFromLocation(){
 }
 window.addEventListener('popstate',syncSpecimenFromLocation);
 window.addEventListener('hashchange',syncSpecimenFromLocation);
-function showMineral(id,updateUrl){var M=filtered();if(!M.length||M.map(function(x){return x.id;}).indexOf(id)<0)M=minData();var ids=M.map(function(x){return x.id;}),idx=ids.indexOf(id);if(idx<0)return;var m=M[idx],wrap=document.getElementById('modal-wrap');if(!wrap)return;if(updateUrl!==false)setSpecimenUrl(id,false);/* MOTION-3: a modal that is already open (a Related card, Back/Forward, a pasted hash) keeps its layer and crossfades its content; a modal that is mid-exit is called back (its layer fades in again). Only a closed modal builds a layer and rises. */var _openBg=wrap.querySelector('.modal-bg');if(_openBg&&document.getElementById('cw-modal')&&!wrap.classList.contains('hidden')){var _leaving=!!window._closeT;cancelModalExit();if(_leaving){_openBg.classList.remove('out');_openBg.classList.add('vis');}window._navIds=ids;window._navIdx=idx;swapModalContent(fill);return;}cancelModalExit();clearTimeout(window._swapT);window._swapT=0;/* A11Y-1: remember the opener (the tile) — but never overwrite it with a Related card from inside an already-open modal */if(!document.getElementById('cw-modal'))window._lastMineralFocus=document.activeElement;window._navIds=ids;window._navIdx=idx;window._showAux=false;window._photoIdx=heroIdx(m);if(!geoReady())_loadMapBundles();/* PUB-4: map data requested before the modal renders; geoArrived() redraws the dossier when it lands */wrap.innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" id="cw-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="'+esc(title(m))+'">'+modalBody(m)+'</div></div>';unitsApply(wrap);wrap.classList.remove('hidden');var bg=wrap.querySelector('.modal-bg');requestAnimationFrame(function(){if(bg)bg.classList.add('vis');var cl=window._uiTouched?wrap.querySelector('.modal-close'):document.getElementById('cw-modal');if(cl)cl.focus({preventScroll:true});});bindStage();syncDocTitle();if(!window._keyBound){window._keyBound=1;document.addEventListener('keydown',function(e){if(!document.getElementById('cw-modal'))return;if(e.key==='Tab'){trapTab(e,document.getElementById('cw-modal'));return;}if(e.key==='ArrowLeft'){if(e.shiftKey)navRock(-1);else photoNav(-1);}else if(e.key==='ArrowRight'){if(e.shiftKey)navRock(1);else photoNav(1);}else if(e.key==='Escape'){if(isFullscreen())exitFullscreen();else closeModal();}});}}
+function showMineral(id,updateUrl){var M=filtered();if(!M.length||M.map(function(x){return x.id;}).indexOf(id)<0)M=minData();var ids=M.map(function(x){return x.id;}),idx=ids.indexOf(id);if(idx<0)return;var m=M[idx],wrap=document.getElementById('modal-wrap');if(!wrap)return;if(updateUrl!==false)setSpecimenUrl(id,false);/* MOTION-3: a modal that is already open (a Related card, Back/Forward, a pasted hash) keeps its layer and crossfades its content; a modal that is mid-exit is called back (its layer fades in again). Only a closed modal builds a layer and rises. */var _openBg=wrap.querySelector('.modal-bg');if(_openBg&&document.getElementById('cw-modal')&&!wrap.classList.contains('hidden')){var _leaving=!!window._closeT;cancelModalExit();if(_leaving){_openBg.classList.remove('out');_openBg.classList.add('vis');}window._navIds=ids;window._navIdx=idx;swapModalContent(fill);return;}cancelModalExit();clearTimeout(window._swapT);window._swapT=0;/* A11Y-1: remember the opener (the tile) — but never overwrite it with a Related card from inside an already-open modal */if(!document.getElementById('cw-modal')){window._lastMineralFocus=document.activeElement;window._openedId=id;}window._navIds=ids;window._navIdx=idx;window._showAux=false;window._photoIdx=heroIdx(m);if(!geoReady())_loadMapBundles();/* PUB-4: map data requested before the modal renders; geoArrived() redraws the dossier when it lands */wrap.innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" id="cw-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="'+esc(title(m))+'">'+modalBody(m)+'</div></div>';unitsApply(wrap);wrap.classList.remove('hidden');var bg=wrap.querySelector('.modal-bg');requestAnimationFrame(function(){if(bg)bg.classList.add('vis');var cl=window._uiTouched?wrap.querySelector('.modal-close'):document.getElementById('cw-modal');if(cl)cl.focus({preventScroll:true});});bindStage();syncDocTitle();if(!window._keyBound){window._keyBound=1;document.addEventListener('keydown',function(e){if(!document.getElementById('cw-modal'))return;if(e.key==='Tab'){trapTab(e,document.getElementById('cw-modal'));return;}if(e.key==='ArrowLeft'){if(e.shiftKey)navRock(-1);else photoNav(-1);}else if(e.key==='ArrowRight'){if(e.shiftKey)navRock(1);else photoNav(1);}else if(e.key==='Escape'){if(isFullscreen())exitFullscreen();else closeModal();}});}}
 function closeModal(keepUrl){document.body.classList.remove('cw-fs-on');if(!keepUrl&&specimenFromHash())history.replaceState({},'',baseViewerUrl());var w=document.getElementById('modal-wrap');if(!w)return;if(window._closeT)return;var bg=w.querySelector('.modal-bg');if(!bg||w.classList.contains('hidden')||modalMotionOff()){closeModalNow();return;}bg.classList.remove('vis');bg.classList.add('out');window._closeT=setTimeout(closeModalNow,170);}
 function isFullscreen(){return document.body.classList.contains('cw-fs-on');}
 function enterFullscreen(){var b=document.getElementById('cw-modal');if(!b)return;b.classList.add('fs-on');document.body.classList.add('cw-fs-on');zmReset();}
